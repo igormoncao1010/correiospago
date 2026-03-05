@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Correios Pago - Banco Postal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Animações de scroll */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Classes de animação */
+        .reveal {
+            opacity: 0;
+            transition: all 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+        }
+
+        .reveal.active.fade-up {
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .reveal.active.fade-left {
+            animation: fadeInLeft 0.8s ease forwards;
+        }
+
+        .reveal.active.fade-right {
+            animation: fadeInRight 0.8s ease forwards;
+        }
+
+        .reveal.active.scale-in {
+            animation: scaleIn 0.8s ease forwards;
+        }
+
+        /* Container padrão para todas as seções */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+
+        .header.scrolled {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Logo por imagem */
+        .logo {
+            display: flex;
+            align-items: center;
+            height: 60px;
+        }
+
+        .logo img {
+            height: 100%;
+            width: auto;
+            filter: brightness(0) invert(1);
+            transition: 0.3s;
+        }
+
+        .header.scrolled .logo img {
+            filter: none;
+        }
+
+        /* Menu Desktop */
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: 0.3s;
+            padding: 0.5rem 0;
+        }
+
+        .header.scrolled .nav-menu a {
+            color: #1e293b;
+        }
+
+        .nav-menu a:hover {
+            color: #005ca3;
+        }
+
+        /* Hamburger Menu */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 6px;
+            z-index: 1001;
+        }
+
+        .hamburger span {
+            width: 30px;
+            height: 3px;
+            background: white;
+            border-radius: 3px;
+            transition: 0.3s;
+        }
+
+        .header.scrolled .hamburger span {
+            background: #1e293b;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(8px, 6px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(8px, -6px);
+        }
+
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 80%;
+            max-width: 400px;
+            height: 100vh;
+            background: white;
+            padding: 6rem 2rem 2rem;
+            transition: 0.3s;
+            z-index: 999;
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .mobile-menu.active {
+            right: 0;
+        }
+
+        .mobile-menu ul {
+            list-style: none;
+        }
+
+        .mobile-menu li {
+            margin-bottom: 1.5rem;
+        }
+
+        .mobile-menu a {
+            color: #1e293b;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem;
+            border-radius: 12px;
+            transition: 0.3s;
+        }
+
+        .mobile-menu a i {
+            color: #005ca3;
+            width: 30px;
+        }
+
+        .mobile-menu a:hover {
+            background: #f1f5f9;
+            padding-left: 1.5rem;
+        }
+
+        /* Logo no mobile menu */
+        .mobile-logo {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .mobile-logo img {
+            height: 50px;
+            width: auto;
+        }
+
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 998;
+            display: none;
+        }
+
+        .menu-overlay.active {
+            display: block;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hero-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0,44,85,0.95) 0%, rgba(0,92,163,0.9) 100%);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: white;
+            max-width: 900px;
+            padding: 0 2rem;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1s ease forwards;
+        }
+
+        .hero-logo {
+            margin-bottom: 2rem;
+        }
+
+        .hero-logo img {
+            height: 120px;
+            width: auto;
+            filter: brightness(0) invert(1);
+            animation: scaleIn 1s ease forwards;
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+        }
+
+        .hero-content h1 span {
+            color: #ffcd00;
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 400;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            justify-content: center;
+        }
+
+        .stat-item {
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.8s ease forwards;
+            animation-delay: 0.3s;
+        }
+
+        .stat-item:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+
+        .stat-item:nth-child(3) {
+            animation-delay: 0.7s;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #ffcd00;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Seções */
+        .section {
+            padding: 6rem 0;
+        }
+
+        .section-bg-light {
+            background-color: #ffffff;
+        }
+
+        .section-bg-gray {
+            background-color: #f8fafc;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            color: #0f172a;
+            text-align: center;
+        }
+
+        .section-title span {
+            color: #005ca3;
+            display: block;
+            font-size: 1rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Grids */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Cards - IMAGEM NA LARGURA TOTAL COM ALTURA FIXA */
+        .card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 92, 163, 0.15);
+            border-color: #005ca3;
+        }
+
+        /* Container da imagem - LARGURA TOTAL, ALTURA FIXA */
+        .card-image {
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #005ca3, #003f72);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .card:hover .card-image img {
+            transform: scale(1.1);
+        }
+
+        /* Conteúdo do card */
+        .card-content {
+            padding: 2rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            color: #0f172a;
+            text-align: center;
+        }
+
+        .card p {
+            color: #475569;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        .card strong {
+            color: #005ca3;
+            display: block;
+            text-align: center;
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #005ca3;
+            margin: 1rem 0 0.5rem;
+            text-align: center;
+        }
+
+        .card-label {
+            font-size: 0.9rem;
+            color: #64748b;
+            text-align: center;
+        }
+
+        /* Tabela */
+        .table-container {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 3rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            background: #f8fafc;
+            color: #005ca3;
+            font-weight: 600;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
+        }
+
+        td strong {
+            color: #0f172a;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 24px;
+            padding: 2.5rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 92, 163, 0.1);
+        }
+
+        .stat-card .number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #005ca3;
+            line-height: 1;
+        }
+
+        .stat-card .label {
+            color: #64748b;
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* Classes sociais */
+        .classes-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .class-item {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            border-left: 4px solid;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .class-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .class-a { border-color: #005ca3; }
+        .class-b { border-color: #2d7fc1; }
+        .class-c { border-color: #ffcd00; }
+        .class-d { border-color: #ff9f00; }
+        .class-e { border-color: #ff6b6b; }
+
+        .class-item h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .class-item p {
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        /* Progress bars */
+        .progress-item {
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #005ca3;
+            border-radius: 5px;
+            transition: width 1s ease;
+        }
+
+        /* Footer */
+        .footer {
+            background: #0f172a;
+            color: white;
+            padding: 4rem 0 2rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-logo img {
+            height: 60px;
+            width: auto;
+            filter: brightness(0) invert(1);
+            margin-bottom: 1rem;
+        }
+
+        .footer-logo p {
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        .footer-links h4 {
+            color: #ffcd00;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: white;
+            padding-left: 5px;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #1e293b;
+            color: #64748b;
+        }
+
+        /* Responsivo */
+        @media (max-width: 1024px) {
+            .grid-3, .grid-4, .classes-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .hero-content h1 {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+            
+            .hamburger {
+                display: flex;
+            }
+
+            .hero-content h1 {
+                font-size: 2.2rem;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            .hero-logo img {
+                height: 80px;
+            }
+
+            .grid-2, .grid-3, .grid-4, .classes-grid, .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .container {
+                padding: 0 1.5rem;
+            }
+
+            .card-image {
+                height: 160px;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-menu, .menu-overlay {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="logo">
+            <img src="logo.png" alt="Correios Pago">
+        </div>
+        
+        <ul class="nav-menu">
+            <li><a href="#inicio">Início</a></li>
+            <li><a href="#banco-postal">Banco Postal</a></li>
+            <li><a href="#estrategia">Estratégia</a></li>
+            <li><a href="#rede">Rede</a></li>
+            <li><a href="#expansao">Expansão</a></li>
+        </ul>
+
+        <div class="hamburger" onclick="toggleMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <div class="mobile-logo">
+            <img src="logo.png" alt="Correios Pago">
+        </div>
+        <ul>
+            <li><a href="#inicio" onclick="toggleMenu()"><i class="fas fa-home"></i> Início</a></li>
+            <li><a href="#banco-postal" onclick="toggleMenu()"><i class="fas fa-university"></i> Banco Postal</a></li>
+            <li><a href="#estrategia" onclick="toggleMenu()"><i class="fas fa-chart-line"></i> Estratégia</a></li>
+            <li><a href="#rede" onclick="toggleMenu()"><i class="fas fa-map-marker-alt"></i> Rede</a></li>
+            <li><a href="#expansao" onclick="toggleMenu()"><i class="fas fa-rocket"></i> Expansão</a></li>
+        </ul>
+    </div>
+
+    <div class="menu-overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="inicio">
+        <video class="hero-video" autoplay muted loop playsinline>
+            <source src="01.mp4" type="video/mp4">
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            
+            <h1>
+                <span>EM TODO BRASIL</span>
+                PRONTAS PARA ATENDER O POVO COM INCLUSÃO E CIDADANIA
+            </h1>
+            <p>O Banco Postal dos Correios: presente em 100% dos municípios brasileiros, levando serviços financeiros aonde ninguém chega.</p>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-number"><span class="count-num" data-target="10000" data-speed="2000">0</span>+</div>
+                    <div class="stat-label">Agências</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number"><span class="count-num" data-target="12" data-speed="1500" data-suffix="%">0</span></div>
+                    <div class="stat-label">da Receita</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">R$ <span class="count-num" data-target="1.5" data-speed="2000" data-decimals="1">0</span> bi</div>
+                    <div class="stat-label">Receita Anual</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Banco Postal - Origem -->
+    <section class="section section-bg-light" id="banco-postal">
+        <div class="container">
+            <div class="section-title reveal fade-up">
+                <span>DESDE 2002</span>
+                BANCO POSTAL
+            </div>
+            
+            <div class="grid-2">
+                <div class="reveal fade-left">
+                    <p style="font-size: 1.2rem; line-height: 1.8; color: #475569; margin-bottom: 2rem;">
+                        O Banco Postal surgiu como uma estratégia de inclusão financeira, aproveitando a capilaridade dos Correios — presentes em 100% dos municípios brasileiros — para levar serviços bancários a regiões onde não havia agências tradicionais.
+                    </p>
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <i class="fas fa-check-circle" style="color: #005ca3; font-size: 1.5rem;"></i>
+                            <span style="color: #1e293b;">Presença nacional</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <i class="fas fa-check-circle" style="color: #005ca3; font-size: 1.5rem;"></i>
+                            <span style="color: #1e293b;">Inclusão financeira</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <i class="fas fa-check-circle" style="color: #005ca3; font-size: 1.5rem;"></i>
+                            <span style="color: #1e293b;">Acesso em todo território</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="reveal fade-right">
+                    <div style="background: linear-gradient(135deg, #005ca3, #003f72); border-radius: 24px; padding: 3rem; color: white; text-align: center;">
+                        <i class="fas fa-university" style="font-size: 4rem; margin-bottom: 1.5rem;"></i>
+                        <h3 style="font-size: 2rem; margin-bottom: 1rem;">Banco Postal</h3>
+                        <p style="font-size: 1.2rem; opacity: 0.9;">Conectando o Brasil por inteiro.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Análise Estratégica -->
+    <section class="section section-bg-gray" id="estrategia">
+        <div class="container">
+            <div class="section-title reveal fade-up">
+                <span>PILAR ESTRATÉGICO</span>
+                ANÁLISE ESTRATÉGICA
+            </div>
+            
+            <div class="grid-3">
+                <div class="card reveal scale-in">
+                    <div class="card-image">
+                        <img src="https://veja.abril.com.br/wp-content/uploads/2019/01/economia-real-dinheiro-20141201-003.jpg" alt="Receita" onerror="this.src='https://via.placeholder.com/400x200/005ca3/ffffff?text=Receita'">
+                    </div>
+                    <div class="card-content">
+                        <h3><span class="count-num" data-target="12" data-speed="1500" data-suffix="%">0</span> da Receita Total</h3>
+                        <p>O Banco Postal representa aproximadamente 12% da receita total da empresa.</p>
+                        <div class="card-value">R$ <span class="count-num" data-target="1.5" data-speed="2000" data-decimals="1">0</span> bi</div>
+                        <div class="card-label">Receita operacional</div>
+                    </div>
+                </div>
+                <div class="card reveal scale-in" style="animation-delay: 0.2s;">
+                    <div class="card-image">
+                        <img src="https://jornaldesobradinho.com.br/wp-content/uploads/2021/10/correios.jpeg" alt="Diversificação" onerror="this.src='https://via.placeholder.com/400x200/005ca3/ffffff?text=Diversificação'">
+                    </div>
+                    <div class="card-content">
+                        <h3>Principal Pilar de Diversificação</h3>
+                        <p>Constitui um dos principais pilares de diversificação dos Correios.</p>
+                    </div>
+                </div>
+                <div class="card reveal scale-in" style="animation-delay: 0.4s;">
+                    <div class="card-image">
+                        <img src="https://tse3.mm.bing.net/th/id/OIP.J2OqO9XUsh3cEMLQzB8NKQHaFF?rs=1&pid=ImgDetMain&o=7&rm=3" alt="Inclusão" onerror="this.src='https://via.placeholder.com/400x200/005ca3/ffffff?text=Inclusão'">
+                    </div>
+                    <div class="card-content">
+                        <h3>Inclusão Financeira</h3>
+                        <p>Amplia a capilaridade da inclusão financeira nacional.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Estrutura da Rede -->
+    <section class="section section-bg-light" id="rede">
+        <div class="container">
+            <div class="section-title reveal fade-up">
+                <span>CAPILARIDADE</span>
+                ESTRUTURA DA REDE DE ATENDIMENTO
+            </div>
+            
+            <div class="table-container reveal fade-up">
+                <table>
+                    <tr>
+                        <th>Tipo de Unidade</th>
+                        <th>Quantidade Aproximada</th>
+                    </tr>
+                    <tr>
+                        <td>Agências Próprias</td>
+                        <td><strong><span class="count-num" data-target="6000" data-speed="2000">0</span></strong></td>
+                    </tr>
+                    <tr>
+                        <td>Agências Franqueadas / Complementares</td>
+                        <td><strong><span class="count-num" data-target="4000" data-speed="2000">0</span></strong></td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: 700;">Total da Rede</td>
+                        <td style="font-weight: 800; color: #005ca3; font-size: 1.3rem;">><span class="count-num" data-target="10000" data-speed="2500">0</span> unidades</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card reveal scale-in">
+                    <div class="number"><span class="count-num" data-target="6000" data-speed="2000">0</span></div>
+                    <div class="label">Agências Próprias</div>
+                </div>
+                <div class="stat-card reveal scale-in" style="animation-delay: 0.2s;">
+                    <div class="number"><span class="count-num" data-target="4000" data-speed="2000">0</span></div>
+                    <div class="label">Franqueadas</div>
+                </div>
+                <div class="stat-card reveal scale-in" style="animation-delay: 0.4s;">
+                    <div class="number"><span class="count-num" data-target="100" data-speed="1500" data-suffix="%">0</span></div>
+                    <div class="label">Municípios atendidos</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Classes Socioeconômicas -->
+    <section class="section section-bg-gray">
+        <div class="container">
+            <div class="section-title reveal fade-up">
+                <span>PERFIL DO CONSUMO</span>
+                CLASSES SOCIOECONÔMICAS NO BRASIL
+            </div>
+
+            <div class="classes-grid">
+                <div class="class-item class-a reveal scale-in">
+                    <h4>Classe A</h4>
+                    <p>Acima de R$ 22 mil</p>
+                </div>
+                <div class="class-item class-b reveal scale-in" style="animation-delay: 0.1s;">
+                    <h4>Classe B</h4>
+                    <p>R$ 8 mil a R$ 22 mil</p>
+                </div>
+                <div class="class-item class-c reveal scale-in" style="animation-delay: 0.2s;">
+                    <h4>Classe C</h4>
+                    <p>R$ 3 mil a R$ 8 mil</p>
+                </div>
+                <div class="class-item class-d reveal scale-in" style="animation-delay: 0.3s;">
+                    <h4>Classe D</h4>
+                    <p>Até R$ 3 mil</p>
+                </div>
+                <div class="class-item class-e reveal scale-in" style="animation-delay: 0.4s;">
+                    <h4>Classe E</h4>
+                    <p>Baixa renda</p>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card reveal fade-left">
+                    <div class="card-content">
+                        <h3>📦 Perfil Classe C</h3>
+                        <ul style="list-style: none; margin-top: 1rem;">
+                            <li style="margin-bottom: 0.8rem;"><i class="fas fa-check" style="color: #005ca3; margin-right: 0.5rem;"></i> Principal público do e-commerce</li>
+                            <li style="margin-bottom: 0.8rem;"><i class="fas fa-check" style="color: #005ca3; margin-right: 0.5rem;"></i> Uso de PAC/SEDEX</li>
+                            <li style="margin-bottom: 0.8rem;"><i class="fas fa-check" style="color: #005ca3; margin-right: 0.5rem;"></i> Pagamentos via Banco Postal</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card reveal fade-right">
+                    <div class="card-content">
+                        <h3>🏠 Perfil Classes D/E</h3>
+                        <ul style="list-style: none; margin-top: 1rem;">
+                            <li style="margin-bottom: 0.8rem;"><i class="fas fa-check" style="color: #005ca3; margin-right: 0.5rem;"></i> Forte dependência da rede física</li>
+                            <li style="margin-bottom: 0.8rem;"><i class="fas fa-check" style="color: #005ca3; margin-right: 0.5rem;"></i> Pagamento de contas</li>
+                            <li style="margin-bottom: 0.8rem;"><i class="fas fa-check" style="color: #005ca3; margin-right: 0.5rem;"></i> Recebimento de benefícios</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Estimativas -->
+    <section class="section section-bg-light">
+        <div class="container">
+            <div class="section-title reveal fade-up">
+                <span>ALCANCE</span>
+                ESTIMATIVAS DE PESSOAS ATENDIDAS
+            </div>
+
+            <div class="grid-3">
+                <div class="card reveal scale-in">
+                    <div class="card-content">
+                        <h3>Cenário Baixo</h3>
+                        <div class="card-value"><span class="count-num" data-target="150" data-speed="2000" data-suffix=" milhões">0</span></div>
+                        <p>2 objetos/pessoa/ano</p>
+                    </div>
+                </div>
+                <div class="card reveal scale-in" style="animation-delay: 0.2s;">
+                    <div class="card-content">
+                        <h3>Cenário Médio</h3>
+                        <div class="card-value"><span class="count-num" data-target="300" data-speed="2500" data-suffix=" milhões">0</span></div>
+                        <p>4 objetos/pessoa/ano</p>
+                    </div>
+                </div>
+                <div class="card reveal scale-in" style="animation-delay: 0.4s;">
+                    <div class="card-content">
+                        <h3>Cenário Alto</h3>
+                        <div class="card-value"><span class="count-num" data-target="1.5" data-speed="3000" data-decimals="1" data-suffix=" bi">0</span></div>
+                        <p>8 objetos/pessoa/ano</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card reveal scale-in" style="background: linear-gradient(135deg, #005ca3, #003f72); color: white; text-align: center; margin-top: 2rem;">
+                <div class="card-content">
+                    <h3 style="color: white;">Estimativa conservadora</h3>
+                    <p style="font-size: 3rem; font-weight: 800; color: #ffcd00; margin: 1rem 0;"><span class="count-num" data-target="50" data-speed="2000">0</span> a <span class="count-num" data-target="150" data-speed="2500">0</span> milhões</p>
+                    <p>de clientes distintos atendidos por ano (físicas + jurídicas)</p>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-top: 3rem;">
+                <div class="card reveal fade-left">
+                    <div class="card-content">
+                        <h3>Distribuição por Serviço</h3>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span>Encomendas (PAC/SEDEX)</span>
+                                <strong><span class="count-num" data-target="40" data-speed="1500" data-suffix="%">0</span></strong>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 40%;"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span>Cartas</span>
+                                <strong><span class="count-num" data-target="45" data-speed="1500" data-suffix="%">0</span></strong>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 45%; background: #ffcd00;"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span>Outros</span>
+                                <strong><span class="count-num" data-target="15" data-speed="1500" data-suffix="%">0</span></strong>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 15%; background: #94a3b8;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card reveal fade-right">
+                    <div class="card-content">
+                        <h3>Perfil Demográfico</h3>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span>População negra (pretos + pardos)</span>
+                                <strong><span class="count-num" data-target="68" data-speed="1500" data-suffix="%">0</span></strong>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 68%;"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span>Classes C, D e E</span>
+                                <strong><span class="count-num" data-target="55" data-speed="1500" data-suffix="%">0</span></strong>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 55%; background: #ffcd00;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Estratégia de Expansão -->
+    <section class="section section-bg-gray" id="expansao">
+        <div class="container">
+            <div class="section-title reveal fade-up">
+                <span>NOVOS HORIZONTES</span>
+                ESTRATÉGIA DE EXPANSÃO DO BANCO POSTAL
+            </div>
+
+            <!-- Benefícios e Fidelização -->
+            <h2 style="font-size: 2rem; margin-bottom: 2rem; color: #005ca3; text-align: center;" class="reveal fade-up">🎁 Benefícios e Fidelização</h2>
+            <div class="grid-3">
+                <div class="card reveal scale-in">
+                    <div class="card-image">
+                        <img src="https://img.freepik.com/fotos-premium/mulher-negra-feliz-falando-no-celular_33839-10137.jpg" alt="Bônus Celular" onerror="this.src='https://via.placeholder.com/400x200/005ca3/ffffff?text=Bônus+Celular'">
+                    </div>
+                    <div class="card-content">
+                        <h3>Bônus no Plano de Celular</h3>
+                        <p>Parceria com operadora dos Correios. Cashback ou bônus de dados ao pagar contas pelo Banco Postal.</p>
+                        <strong>Público-alvo: Classe C e D</strong>
+                    </div>
+                </div>
+                <div class="card reveal scale-in" style="animation-delay: 0.2s;">
+                    <div class="card-image">
+                        <img src="https://www.barangaroo.com/getmedia/af7858c2-1db0-4508-a98a-6db20411aa38/gettyimages-1311515503.jpg?width=1920" alt="Plano de Benefícios" onerror="this.src='https://via.placeholder.com/400x200/005ca3/ffffff?text=Benefícios'">
+                    </div>
+                    <div class="card-content">
+                        <h3>Plano de Benefícios Popular</h3>
+                        <p>Descontos em farmácias, telemedicina, cursos e cashback.</p>
+                        <strong>Ticket: R$ <span class="count-num" data-target="9.90" data-speed="1000" data-decimals="2">0</span> – R$ <span class="count-num" data-target="19.90" data-speed="1000" data-decimals="2">0</span></strong>
+                    </div>
+                </div>
+                <div class="card reveal scale-in" style="animation-delay: 0.4s;">
+                    <div class="card-image">
+                        <img src="https://as1.ftcdn.net/v2/jpg/04/70/82/36/1000_F_470823697_I47kZ8UC3ZmzWPvgOBkM0jXs2WB4qHdt.jpg" alt="Proteção Familiar" onerror="this.src='https://via.placeholder.com/400x200/005ca3/ffffff?text=Proteção'">
+                    </div>
+                    <div class="card-content">
+                        <h3>Proteção Familiar</h3>
+                        <p>Assistência funeral, auxílio traslado, suporte familiar. Alto apelo social.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-3" style="margin-top: 2rem;">
+                <div class="card reveal scale-in">
+                    <div class="card-image">
+                        <img src="https://www.plannersearch.org/assets/images/lifeevents/v-637221070480327563/57.jpg" alt="Seguro de Vida" onerror="this.src='https://via.placeholder.com/400x200/005ca3/ffffff?text=Seguro+de+Vida'">
+                    </div>
+                    <div class="card-content">
+                        <h3>Seguro de Vida Simplificado</h3>
+                        <p>Cobertura de R$ <span class="count-num" data-target="10" data-speed="1500">0</span> mil a R$ <span class="count-num" data-target="30" data-speed="1500">0</span> mil. Contratação simples na agência.</p>
+                    </div>
+                </div>
+                <div class="card reveal scale-in" style="animation-delay: 0.2s;">
+                    <div class="card-image">
+                        <img src="https://neon.com.br/aprenda/wp-content/uploads/2022/11/seguro-de-celular-1024x542.png" alt="Seguro Celular" onerror="this.src='https://via.placeholder.com/400x200/005ca3/ffffff?text=Seguro+Celular'">
+                    </div>
+                    <div class="card-content">
+                        <h3>Seguro Celular</h3>
+                        <p>Cobertura contra roubo e furto. Parcelamento no carnê.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crédito Popular -->
+            <h2 style="font-size: 2rem; margin: 4rem 0 2rem; color: #005ca3; text-align: center;" class="reveal fade-up">💰 Crédito Popular</h2>
+            <div class="grid-3">
+                <div class="card reveal scale-in">
+                    <div class="card-image">
+                        <img src="https://tse4.mm.bing.net/th/id/OIP.q-G_HiB7CDvvK9ZHfqAsPwHaE8?rs=1&pid=ImgDetMain&o=7&rm=3" alt="Empréstimo Empreendedor" onerror="this.src='https://via.placeholder.com/400x200/005ca3/ffffff?text=Empreendedor'">
+                    </div>
+                    <div class="card-content">
+                        <h3>Empréstimo Empreendedor</h3>
+                        <p>Para MEI e pequenos comerciantes.</p>
+                        <strong>Crédito: R$ <span class="count-num" data-target="1" data-speed="1000">0</span>.000 a R$ <span class="count-num" data-target="15" data-speed="1500">0</span>.000</strong>
+                    </div>
+                </div>
+                <div class="card reveal scale-in" style="animation-delay: 0.2s;">
+                    <div class="card-image">
+                        <img src="https://tse1.mm.bing.net/th/id/OIP.G7Wbv1NpfHXlDaKfL509KQHaHa?rs=1&pid=ImgDetMain&o=7&rm=3" alt="Empréstimo com Garantia" onerror="this.src='https://via.placeholder.com/400x200/005ca3/ffffff?text=Garantia'">
+                    </div>
+                    <div class="card-content">
+                        <h3>Empréstimo com Garantia</h3>
+                        <p>Celular como garantia. Crédito instantâneo.</p>
+                    </div>
+                </div>
+                <div class="card reveal scale-in" style="animation-delay: 0.4s;">
+                    <div class="card-image">
+                        <img src="https://resuelvetudeuda.com/wp-content/uploads/2019/06/microcredito.png" alt="Microcrédito Social" onerror="this.src='https://via.placeholder.com/400x200/005ca3/ffffff?text=Microcrédito'">
+                    </div>
+                    <div class="card-content">
+                        <h3>Microcrédito Social</h3>
+                        <p>Inclusão financeira. Parceria com governo.</p>
+                        <strong>Ticket: R$ <span class="count-num" data-target="500" data-speed="1500">0</span> – R$ <span class="count-num" data-target="5" data-speed="1500">0</span>.000</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conta Digital -->
+            <h2 style="font-size: 2rem; margin: 4rem 0 2rem; color: #005ca3; text-align: center;" class="reveal fade-up">📱 Conta Digital</h2>
+            <div class="grid-2">
+                <div class="card reveal fade-left">
+                    <div class="card-image">
+                        <img src="https://plusdin.com.br/box/uploads/2021/03/conta-digital-2.png" alt="Conta Digital" onerror="this.src='https://via.placeholder.com/400x200/005ca3/ffffff?text=Conta+Digital'">
+                    </div>
+                    <div class="card-content">
+                        <h3>Conta Digital Banco Postal</h3>
+                        <ul style="list-style: none; text-align: left;">
+                            <li style="margin-bottom: 0.8rem;"><i class="fas fa-check" style="color: #005ca3; margin-right: 0.5rem;"></i> App simples</li>
+                            <li style="margin-bottom: 0.8rem;"><i class="fas fa-check" style="color: #005ca3; margin-right: 0.5rem;"></i> Cartão pré-pago</li>
+                            <li style="margin-bottom: 0.8rem;"><i class="fas fa-check" style="color: #005ca3; margin-right: 0.5rem;"></i> Pagamentos Pix</li>
+                            <li style="margin-bottom: 0.8rem;"><i class="fas fa-check" style="color: #005ca3; margin-right: 0.5rem;"></i> Recebimento de benefícios</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card reveal fade-right">
+                    <div class="card-image">
+                        <img src="https://recuperacaodecredito.srv.br/wp-content/uploads/2024/07/Recuperar-credito-logistica.webp" alt="Crédito Logístico" onerror="this.src='https://via.placeholder.com/400x200/005ca3/ffffff?text=Crédito+Logístico'">
+                    </div>
+                    <div class="card-content">
+                        <h3>Crédito Logístico</h3>
+                        <p>Antecipação de frete baseado em volume de envio. Exclusivo Correios.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Marketplace Regional -->
+            <h2 style="font-size: 2rem; margin: 4rem 0 2rem; color: #005ca3; text-align: center;" class="reveal fade-up">🛍️ Marketplace Regional / Popular</h2>
+            <div class="card reveal scale-in" style="background: linear-gradient(135deg, #005ca3, #003f72); color: white;">
+                <div class="card-content">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                        <div>
+                            <h3 style="color: #ffcd00; margin-bottom: 1rem;">Foco:</h3>
+                            <ul style="list-style: none;">
+                                <li style="margin-bottom: 0.8rem;">✓ Pequenos comerciantes</li>
+                                <li style="margin-bottom: 0.8rem;">✓ MEIs</li>
+                                <li style="margin-bottom: 0.8rem;">✓ Interior do Brasil</li>
+                                <li style="margin-bottom: 0.8rem;">✓ Cidades sem forte presença digital</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 style="color: #ffcd00; margin-bottom: 1rem;">Modelo:</h3>
+                            <ul style="list-style: none;">
+                                <li style="margin-bottom: 0.8rem;">✓ Seller local</li>
+                                <li style="margin-bottom: 0.8rem;">✓ Logística Correios automática</li>
+                                <li style="margin-bottom: 0.8rem;">✓ Conta Banco Postal integrada</li>
+                                <li style="margin-bottom: 0.8rem;">✓ Crédito para o vendedor</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div style="background: rgba(0,0,0,0.3); padding: 2rem; border-radius: 16px; margin: 2rem 0;">
+                        <h3 style="color: #ffcd00; margin-bottom: 1rem;">Integração Banco Postal</h3>
+                        <p style="margin-bottom: 1rem;">Crédito automático baseado em volume de envio, histórico de pagamento e movimentação.</p>
+                        <p style="font-size: 1.3rem; font-weight: 700; text-align: center;">Logística + Vendas + Crédito + Serviços</p>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                        <div>
+                            <h4 style="color: #ffcd00;">Diferencial</h4>
+                            <p>O marketplace do pequeno empreendedor brasileiro</p>
+                        </div>
+                        <div>
+                            <h4 style="color: #ffcd00;">Modelo de Receita</h4>
+                            <ul style="list-style: none;">
+                                <li>Comissão: 5–10%</li>
+                                <li>Receita logística</li>
+                                <li>Receita financeira</li>
+                                <li>Seguros</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-logo">
+                    <img src="logo.png" alt="Correios Pago">
+                    <p>Banco Postal. Conectando o Brasil por inteiro.</p>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Institucional</h4>
+                    <ul>
+                        <li><a href="#banco-postal">Banco Postal</a></li>
+                        <li><a href="#estrategia">Estratégia</a></li>
+                        <li><a href="#rede">Rede</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Produtos</h4>
+                    <ul>
+                        <li><a href="#">Conta Digital</a></li>
+                        <li><a href="#">Crédito Popular</a></li>
+                        <li><a href="#">Seguros</a></li>
+                        <li><a href="#">Marketplace</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Contato</h4>
+                    <ul>
+                        <li><i class="fas fa-phone"></i> 0800 123 456</li>
+                       
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>© 2026 Correios Pago - Banco Postal. Todos os direitos reservados.</p>
+                <p style="margin-top: 0.5rem;">março, 2026</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Header scroll effect
+        window.addEventListener('scroll', function() {
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Menu Mobile
+        function toggleMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('overlay');
+            const hamburger = document.querySelector('.hamburger');
+            
+            mobileMenu.classList.toggle('active');
+            overlay.classList.toggle('active');
+            hamburger.classList.toggle('active');
+        }
+
+        // Fechar menu ao clicar em link
+        document.querySelectorAll('.mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                toggleMenu();
+            });
+        });
+
+        // Reveal elements on scroll
+        function reveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            
+            for (let i = 0; i < reveals.length; i++) {
+                const windowHeight = window.innerHeight;
+                const revealTop = reveals[i].getBoundingClientRect().top;
+                const revealPoint = 100;
+                
+                if (revealTop < windowHeight - revealPoint) {
+                    reveals[i].classList.add('active');
+                }
+            }
+        }
+
+        window.addEventListener('scroll', reveal);
+        window.addEventListener('load', reveal);
+
+        // Counting Animation
+        function animateNumbers() {
+            const counters = document.querySelectorAll('.count-num');
+            
+            counters.forEach(counter => {
+                const target = parseFloat(counter.getAttribute('data-target'));
+                const speed = parseInt(counter.getAttribute('data-speed')) || 2000;
+                const decimals = parseInt(counter.getAttribute('data-decimals')) || 0;
+                const suffix = counter.getAttribute('data-suffix') || '';
+                
+                // Verificar se já foi animado
+                if (counter.classList.contains('counted')) return;
+                
+                // Verificar se o elemento está visível
+                const rect = counter.getBoundingClientRect();
+                const isVisible = rect.top < window.innerHeight - 100 && rect.bottom > 0;
+                
+                if (isVisible) {
+                    counter.classList.add('counted');
+                    
+                    // Para números com decimais, tratar de forma diferente
+                    if (decimals > 0) {
+                        animateDecimal(counter, target, speed, decimals, suffix);
+                    } else {
+                        animateInteger(counter, target, speed, suffix);
+                    }
+                }
+            });
+        }
+
+        function animateInteger(element, target, speed, suffix) {
+            const increment = target / (speed / 16); // 60fps ~ 16ms por frame
+            let current = 0;
+            
+            const updateNumber = () => {
+                current += increment;
+                if (current < target) {
+                    element.textContent = Math.floor(current);
+                    requestAnimationFrame(updateNumber);
+                } else {
+                    element.textContent = target;
+                    if (suffix) {
+                        element.textContent = target + suffix;
+                    }
+                }
+            };
+            
+            // Adicionar sufixo após a animação
+            if (suffix) {
+                const finalValue = target + suffix;
+                setTimeout(() => {
+                    element.textContent = finalValue;
+                }, speed);
+            }
+            
+            requestAnimationFrame(updateNumber);
+        }
+
+        function animateDecimal(element, target, speed, decimals, suffix) {
+            const increment = target / (speed / 16);
+            let current = 0;
+            
+            const updateNumber = () => {
+                current += increment;
+                if (current < target) {
+                    element.textContent = current.toFixed(decimals);
+                    requestAnimationFrame(updateNumber);
+                } else {
+                    element.textContent = target.toFixed(decimals);
+                    if (suffix) {
+                        element.textContent = target.toFixed(decimals) + suffix;
+                    }
+                }
+            };
+            
+            if (suffix) {
+                const finalValue = target.toFixed(decimals) + suffix;
+                setTimeout(() => {
+                    element.textContent = finalValue;
+                }, speed);
+            }
+            
+            requestAnimationFrame(updateNumber);
+        }
+
+        // Observar elementos para animar quando aparecerem
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const counters = entry.target.querySelectorAll('.count-num');
+                    counters.forEach(counter => {
+                        if (!counter.classList.contains('counted')) {
+                            const target = parseFloat(counter.getAttribute('data-target'));
+                            const speed = parseInt(counter.getAttribute('data-speed')) || 2000;
+                            const decimals = parseInt(counter.getAttribute('data-decimals')) || 0;
+                            const suffix = counter.getAttribute('data-suffix') || '';
+                            
+                            counter.classList.add('counted');
+                            
+                            if (decimals > 0) {
+                                animateDecimal(counter, target, speed, decimals, suffix);
+                            } else {
+                                animateInteger(counter, target, speed, suffix);
+                            }
+                        }
+                    });
+                }
+            });
+        }, { threshold: 0.5 });
+
+        // Observar todas as seções que contêm números
+        document.querySelectorAll('.section, .hero, .stat-card, .card').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Também manter a função de scroll para garantir que números sejam animados
+        window.addEventListener('scroll', animateNumbers);
+        window.addEventListener('load', animateNumbers);
+    </script>
+</body>
+</html>
